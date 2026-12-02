@@ -114,7 +114,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  if (pathname === '/cgu') {
+  if (pathname === '/cgu' || pathname === '/politique-confidentialite') {
     return NextResponse.next()
   }
 

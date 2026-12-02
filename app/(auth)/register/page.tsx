@@ -239,7 +239,7 @@ export default function RegisterPage() {
                   </Link>{' '}
                   et la{' '}
                   <Link
-                    href="/cgu#art-8"
+                    href="/politique-confidentialite"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary font-medium hover:underline"

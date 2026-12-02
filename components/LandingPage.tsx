@@ -709,7 +709,7 @@ export default function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-4">Légal</p>
               <ul className="space-y-3 text-sm">
                 <li>
-                  <Link href="/cgu#art-8" className="inline-flex items-center gap-2 hover:text-white transition-colors">
+                  <Link href="/politique-confidentialite" className="inline-flex items-center gap-2 hover:text-white transition-colors">
                     <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
@@ -723,7 +723,7 @@ export default function LandingPage() {
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs">© 2026 VisitPro — Solution pour la Côte d&apos;Ivoire</p>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
-              <Link href="/cgu#art-8" className="hover:text-white transition-colors">Confidentialité</Link>
+              <Link href="/politique-confidentialite" className="hover:text-white transition-colors">Confidentialité</Link>
               <span className="text-gray-700" aria-hidden="true">•</span>
               <Link href="/cgu" className="hover:text-white transition-colors">CGU</Link>
               <span className="text-gray-700" aria-hidden="true">•</span>
