@@ -675,8 +675,8 @@ export default function LandingPage() {
       ═══════════════════════════════════════════════════════ */}
       <footer className="bg-gray-900 text-gray-400 py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b border-gray-800">
-            <div className="md:col-span-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 gap-10 pb-10 border-b border-gray-800">
+            <div className="sm:col-span-3 md:col-span-2">
               <div className="flex items-center gap-2.5 mb-4">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center"
                   style={{ background: 'rgb(var(--color-primary-rgb))' }}>
@@ -705,10 +705,30 @@ export default function LandingPage() {
                 <li><Link href="/register" className="hover:text-white transition-colors">Créer un compte</Link></li>
               </ul>
             </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-4">Légal</p>
+              <ul className="space-y-3 text-sm">
+                <li>
+                  <Link href="/cgu#art-8" className="inline-flex items-center gap-2 hover:text-white transition-colors">
+                    <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    Politique de confidentialité
+                  </Link>
+                </li>
+                <li><Link href="/cgu" className="hover:text-white transition-colors">Conditions d&apos;utilisation</Link></li>
+              </ul>
+            </div>
           </div>
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs">© 2026 VisitPro — Solution pour la Côte d&apos;Ivoire</p>
-            <p className="text-xs">Développé avec ❤ pour les entreprises africaines</p>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
+              <Link href="/cgu#art-8" className="hover:text-white transition-colors">Confidentialité</Link>
+              <span className="text-gray-700" aria-hidden="true">•</span>
+              <Link href="/cgu" className="hover:text-white transition-colors">CGU</Link>
+              <span className="text-gray-700" aria-hidden="true">•</span>
+              <span>VisitPro édité par Librairie La Grace SARL</span>
+            </div>
           </div>
         </div>
       </footer>
