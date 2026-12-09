@@ -43,45 +43,44 @@ self.addEventListener('fetch', (event) => {
 
 // ── Réception d'une notification push ────────────────────────────────────────
 
-self.addEventListener('push', (event) => {
-  if (!event.data) return
+// Fenêtres de l'application (hors écran d'affichage public /display/)
+function fenetresApp(clientList) {
+  return clientList.filter((c) => {
+    try { return new URL(c.url).origin === self.location.origin && !c.url.includes('/display/') }
+    catch { return false }
+  })
+}
 
+self.addEventListener('push', (event) => {
   let data = {}
-  try { data = event.data.json() } catch { return }
+  try { data = event.data ? event.data.json() : {} } catch { data = {} }
 
   const nomVisiteur = data.nomVisiteur || ''
   const motif       = data.motif       || ''
-  const title       = data.title       || ('Visiteur : ' + nomVisiteur)
-  const body        = data.body        || ('Motif : ' + (motif || 'non précisé'))
+  const title       = data.title       || (nomVisiteur ? 'Visiteur : ' + nomVisiteur : 'VisitPro')
+  const body        = data.body        || (motif ? 'Motif : ' + motif : 'Nouvelle notification')
   const tag         = 'visite-' + (data.visiteId || Date.now())
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      // ── Cas 1 : un onglet est déjà ouvert ────────────────────────────────
-      // Envoyer le message TTS → la page parle immédiatement sans que l'utilisateur
-      // ait besoin de cliquer. Le son + TTS s'activent même si l'onglet est en arrière-plan.
-      let dashboardOuvert = false
-      for (const client of clientList) {
-        if (client.url.includes('/dashboard')) {
-          client.postMessage({ type: 'SPEAK_VISITOR', nomVisiteur, motif })
-          dashboardOuvert = true
-          break
-        }
+      // Application ouverte (même en arrière-plan) → annonce vocale dans la page
+      for (const client of fenetresApp(clientList)) {
+        client.postMessage({ type: 'SPEAK_VISITOR', nomVisiteur, motif })
       }
 
-      // ── Cas 2 : app complètement fermée ──────────────────────────────────
-      // Afficher la notification persistante. Quand l'utilisateur appuie dessus
-      // l'app s'ouvre et la lecture vocale démarre automatiquement.
-      // On l'affiche aussi quand l'app est ouverte pour que l'utilisateur voie
-      // le nom + motif même s'il est sur un autre écran.
+      // Notification système toujours affichée, avec son, jusqu'à ce que
+      // l'utilisateur la voie : c'est le seul signal quand l'app est fermée
+      // ou que l'onglet est en arrière-plan.
       return self.registration.showNotification(title, {
         body,
-        icon:             '/icons/icon-192x192.png',
-        badge:            '/icons/icon-72x72.png',
+        icon:               '/icons/icon-192x192.png',
+        badge:              '/icons/icon-72x72.png',
         tag,
-        requireInteraction: !dashboardOuvert,  // persistant seulement si app fermée
-        vibrate:          [300, 150, 300, 150, 600],
-        data: { nomVisiteur, motif, visiteId: data.visiteId || '', url: '/dashboard' },
+        renotify:           true,
+        silent:             false,
+        requireInteraction: true,
+        vibrate:            [300, 150, 300, 150, 600],
+        data: { nomVisiteur, motif, visiteId: data.visiteId || '', url: data.url || '/dashboard' },
       })
     })
   )
@@ -98,17 +97,15 @@ self.addEventListener('notificationclick', (event) => {
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      // Si un onglet dashboard est déjà ouvert → focus + TTS
-      for (const client of clientList) {
-        if (client.url.includes('/dashboard')) {
-          client.postMessage({ type: 'SPEAK_VISITOR', nomVisiteur, motif })
-          return client.focus()
-        }
+      // Une fenêtre de l'app est ouverte → la mettre au premier plan
+      const fenetres = fenetresApp(clientList)
+      const cible = fenetres.find((c) => c.url.includes('/dashboard')) || fenetres[0]
+      if (cible) {
+        return cible.focus()
       }
-      // App fermée → ouvrir le dashboard avec les params de lecture vocale
-      // La page lit vocalement dès son chargement (via useEffect dans PushSubscriber)
+      // App fermée → ouvrir le tableau de bord avec lecture vocale
       const qs = new URLSearchParams({ speak: '1', nom: nomVisiteur, motif }).toString()
-      return clients.openWindow('/dashboard?' + qs)
+      return clients.openWindow((notifData.url || '/dashboard') + '?' + qs)
     })
   )
 })

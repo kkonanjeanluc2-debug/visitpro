@@ -2,7 +2,7 @@ export const runtime = 'nodejs'
 
 import { NextResponse } from 'next/server'
 import webpush from 'web-push'
-import { createClient } from '@supabase/supabase-js'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 const VAPID_PUBLIC  = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!
 const VAPID_PRIVATE = process.env.VAPID_PRIVATE_KEY!
@@ -16,15 +16,28 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'VAPID non configuré' }, { status: 500 })
   }
 
-  const { destinataire_id, nomVisiteur, motif, visiteId } = await req.json()
+  // Seul un utilisateur connecté peut déclencher une alerte
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+
+  const { destinataire_id, nomVisiteur, motif, visiteId, titre } = await req.json()
   if (!destinataire_id || !nomVisiteur) {
     return NextResponse.json({ error: 'destinataire_id et nomVisiteur requis' }, { status: 400 })
   }
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  )
+  const supabase = createServiceClient()
+
+  // L'expéditeur et le destinataire doivent appartenir à la même entreprise
+  const { data: membres } = await supabase
+    .from('utilisateurs')
+    .select('id, entreprise_id')
+    .in('id', [user.id, destinataire_id])
+  const expediteur   = membres?.find(m => m.id === user.id)
+  const destinataire = membres?.find(m => m.id === destinataire_id)
+  if (!expediteur || !destinataire || expediteur.entreprise_id !== destinataire.entreprise_id) {
+    return NextResponse.json({ error: 'Destinataire invalide' }, { status: 403 })
+  }
 
   const { data: subs, error: subsError } = await supabase
     .from('push_subscriptions')
@@ -33,11 +46,11 @@ export async function POST(req: Request) {
 
   console.log('[push/notify] destinataire:', destinataire_id, '| subs:', subs?.length ?? 0, subsError ? `| erreur: ${subsError.message}` : '')
 
-  if (!subs?.length) return NextResponse.json({ ok: true, sent: 0, subs: 0, subsError: subsError?.message ?? null })
+  if (!subs?.length) return NextResponse.json({ ok: true, sent: 0, subs: 0 })
 
-  const motifTexte = motif?.trim() ? motif.trim() : 'non précisé'
+  const motifTexte = typeof motif === 'string' && motif.trim() ? motif.trim() : 'non précisé'
   const payload = JSON.stringify({
-    title:        `Visiteur : ${nomVisiteur}`,
+    title:        typeof titre === 'string' && titre.trim() ? titre.trim() : `Visiteur : ${nomVisiteur}`,
     body:         `Motif : ${motifTexte}`,
     nomVisiteur,
     motif:        motifTexte,
@@ -53,6 +66,7 @@ export async function POST(req: Request) {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         payload,
+        { TTL: 600, urgency: 'high' },
       )
       sent++
     } catch (err: unknown) {

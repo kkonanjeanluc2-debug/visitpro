@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import Sidebar from '@/components/layout/Sidebar'
 import BottomNav from '@/components/layout/BottomNav'
 import TopBar from '@/components/layout/TopBar'
+import PushSubscriber from '@/components/layout/PushSubscriber'
 import TrialBanner from '@/components/layout/TrialBanner'
 import EssaiExpire from '@/components/layout/EssaiExpire'
 import RdvProchainsBanner from '@/components/layout/RdvProchainsBanner'
@@ -68,6 +69,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <TopBar utilisateur={utilisateur} />
+          <PushSubscriber utilisateurId={utilisateur.id} />
           {!isExpire && (
             <RdvProchainsBanner
               entrepriseId={utilisateur.entreprise_id}

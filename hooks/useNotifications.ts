@@ -7,19 +7,37 @@ import type { Notification } from '@/types'
 
 // ─── Notification OS ────────────────────────────────────────────────────────
 
-function notifierOS(titre: string, corps: string): void {
+function notifierOS(titre: string, corps: string, visiteId?: string): void {
   if (typeof window === 'undefined' || !('Notification' in window)) return
   if (Notification.permission !== 'granted') return
-  try {
-    const n = new Notification(titre, {
-      body: corps,
-      icon: '/favicon.ico',
-      requireInteraction: true,
-      tag: 'visitpro-' + Date.now(),
-    })
-    n.onclick = () => { window.focus(); n.close() }
-    setTimeout(() => n.close(), 20000)
-  } catch {}
+
+  // Même tag que la notification push du service worker → une seule alerte affichée
+  const tag = visiteId ? `visite-${visiteId}` : `visitpro-${Date.now()}`
+  const options: NotificationOptions = {
+    body: corps,
+    icon: '/icons/icon-192x192.png',
+    badge: '/icons/icon-72x72.png',
+    tag,
+    requireInteraction: true,
+    silent: false,
+    data: { url: window.location.pathname },
+  }
+
+  const fallback = () => {
+    try {
+      const n = new Notification(titre, options)
+      n.onclick = () => { window.focus(); n.close() }
+    } catch {}
+  }
+
+  // Via le service worker : fonctionne aussi sur mobile (new Notification y est interdit)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistration('/')
+      .then((reg) => reg ? reg.showNotification(titre, options) : fallback())
+      .catch(fallback)
+  } else {
+    fallback()
+  }
 }
 
 // Signal visuel via le titre de l'onglet (visible dans la barre des tâches)
@@ -67,9 +85,9 @@ export function useNotifications(utilisateurId: string | null): NotificationsSta
   }, [])
 
   const alerter = useCallback((n: Notification) => {
-    const type = n.type === 'nouvelle_visite' ? 'nouvelle_visite' : 'changement_statut'
+    const type = n.type === 'nouvelle_visite' || n.type === 'redirection' ? 'nouvelle_visite' : 'changement_statut'
     jouerSon(type)
-    notifierOS(n.titre, n.corps ?? '')
+    notifierOS(n.titre, n.corps ?? '', n.visite_id)
     signalerTitre(n.titre)
   }, [])
 

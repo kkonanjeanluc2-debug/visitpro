@@ -13,6 +13,7 @@ import Select from '@/components/ui/Select'
 import { nomComplet } from '@/lib/utils'
 import { jouerSon, initialiserAudio } from '@/lib/sound'
 import { lireVisite } from '@/lib/speech'
+import { envoyerAlertePush } from '@/lib/push'
 import ReunionsWidget from '@/components/dashboard/ReunionsWidget'
 import type { Visite, DashboardStats, Utilisateur, Site } from '@/types'
 
@@ -373,6 +374,13 @@ export default function DashboardPage() {
       type: 'redirection', visite_id: redirVisite.id,
       titre: `Visite redirigée : ${nomComplet(redirVisite.nom_visiteur, redirVisite.prenom_visiteur ?? undefined)}`,
       corps: redirVisite.motif,
+    })
+    envoyerAlertePush({
+      destinataireId: nouveauDest,
+      nomVisiteur: nomComplet(redirVisite.nom_visiteur, redirVisite.prenom_visiteur ?? undefined),
+      motif: redirVisite.motif,
+      visiteId: redirVisite.id,
+      titre: `Visite redirigée : ${nomComplet(redirVisite.nom_visiteur, redirVisite.prenom_visiteur ?? undefined)}`,
     })
     setRedirVisite(null); setNouveauDest('')
     charger()

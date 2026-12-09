@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { envoyerAlertePush } from '@/lib/push'
 import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/Button'
 import Input, { Textarea } from '@/components/ui/Input'
@@ -335,6 +336,14 @@ export default function VisiteForm({ entrepriseId, enregistrePar, siteId, onSucc
         visite_id: visite.id,
         titre: `Nouveau visiteur : ${nomComplet(nom, prenom || undefined)}`,
         corps: `Motif : ${motif}${organisation ? ` — ${organisation}` : ''}`,
+      })
+
+      // Alerte push immédiate (son + notification système, même app fermée)
+      envoyerAlertePush({
+        destinataireId: destinataireId,
+        nomVisiteur: [nom.trim(), prenom.trim()].filter(Boolean).join(' '),
+        motif: motif.trim(),
+        visiteId: visite.id,
       })
 
       // Reset formulaire

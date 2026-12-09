@@ -202,7 +202,10 @@ export const config = {
   matcher: [
     // Routes API (rate limiting)
     '/api/:path*',
-    // Pages (auth) — exclut les assets statiques
-    '/((?!_next/static|_next/image|favicon.ico|manifest.json|icons|sw.js|workbox-|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    // Pages (auth) — exclut les assets statiques.
+    // Les scripts du service worker (sw.js, workbox-*, worker-*) doivent rester
+    // publics : redirigés vers /login, ils empêchent l'installation du SW et
+    // donc la réception des notifications push.
+    '/((?!_next/static|_next/image|favicon.ico|manifest.json|icons|sw.js|workbox-|worker-|.*\\.(?:js|map|svg|png|jpg|jpeg|gif|webp|ico|mp3|wav|txt|xml|webmanifest)$).*)',
   ],
 }
